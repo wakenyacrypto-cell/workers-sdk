@@ -52,10 +52,7 @@ function RootLayout() {
 	const handleCycleTheme = useCallback(() => {
 		const next = getNextThemeMode(themeMode);
 		saveThemeMode(next);
-		applyThemeMode(
-			next,
-			window.matchMedia("(prefers-color-scheme: dark)").matches
-		);
+		applyThemeMode(next);
 		setThemeMode(next);
 	}, [themeMode]);
 

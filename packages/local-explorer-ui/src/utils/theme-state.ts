@@ -2,57 +2,27 @@ const STORAGE_KEY = "local-explorer.theme.v1";
 
 /**
  * The user-selectable theme modes.
- *
- * - `"light"` / `"dark"` force the corresponding appearance.
- * - `"system"` follows the OS preference via `prefers-color-scheme`.
  */
-export type ThemeMode = "dark" | "light" | "system";
+export type ThemeMode = "dark" | "light";
 
 /**
- * Ordered cycle: light -> dark -> system -> light
+ * Ordered cycle: light -> dark -> light
  */
-export const THEME_MODES: readonly ThemeMode[] = [
-	"light",
-	"dark",
-	"system",
-] as const;
+export const THEME_MODES: readonly ThemeMode[] = ["light", "dark"] as const;
 
 /**
  * Return the next mode in the cycle.
  *
- * light -> dark -> system -> light ...
+ * light -> dark -> light ...
  */
 export function getNextThemeMode(current: ThemeMode): ThemeMode {
-	const index = THEME_MODES.indexOf(current);
-	const next = THEME_MODES[(index + 1) % THEME_MODES.length];
-
-	// Safety: modular arithmetic on a non-empty array always yields a valid index.
-	// The fallback satisfies the type checker without a non-null assertion.
-	return next ?? "system";
-}
-
-/**
- * Resolve a `ThemeMode` to the effective `"light" | "dark"` value
- * that should be applied to `document.documentElement.dataset.mode`.
- *
- * @param mode - The user-selected mode.
- * @param prefers - Dark Whether the OS currently prefers dark mode.
- */
-export function resolveThemeMode(
-	mode: ThemeMode,
-	prefersDark: boolean
-): "dark" | "light" {
-	if (mode === "system") {
-		return prefersDark ? "dark" : "light";
-	}
-
-	return mode;
+	return current === "light" ? "dark" : "light";
 }
 
 /**
  * Read the persisted theme mode from `localStorage`.
  *
- * Returns `"system"` when:
+ * Returns `"light"` when:
  * - `localStorage` is unavailable (e.g. SSR, security restrictions)
  * - the stored value is missing or not a recognised mode string
  */
@@ -63,9 +33,9 @@ export function loadThemeMode(): ThemeMode {
 			return raw;
 		}
 
-		return "system";
+		return "light";
 	} catch {
-		return "system";
+		return "light";
 	}
 }
 
@@ -88,8 +58,8 @@ export function saveThemeMode(mode: ThemeMode): void {
  *
  * Sets `data-mode` on `<html>` which Kumo's CSS uses for dark/light theming.
  */
-export function applyThemeMode(mode: ThemeMode, prefersDark: boolean): void {
-	document.documentElement.dataset.mode = resolveThemeMode(mode, prefersDark);
+export function applyThemeMode(mode: ThemeMode): void {
+	document.documentElement.dataset.mode = mode;
 }
 
 // ---------------------------------------------------------------------------

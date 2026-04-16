@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, test, vi } from "vitest";
 import {
 	getNextThemeMode,
 	loadThemeMode,
-	resolveThemeMode,
 	saveThemeMode,
 	THEME_MODES,
 } from "../../utils/theme-state";
@@ -46,10 +45,8 @@ describe("theme-state", () => {
 	});
 
 	describe("THEME_MODES", () => {
-		test("contains exactly light, dark, system in cycle order", ({
-			expect,
-		}) => {
-			expect(THEME_MODES).toEqual(["light", "dark", "system"]);
+		test("contains exactly light, dark in cycle order", ({ expect }) => {
+			expect(THEME_MODES).toEqual(["light", "dark"]);
 		});
 	});
 
@@ -58,12 +55,8 @@ describe("theme-state", () => {
 			expect(getNextThemeMode("light")).toBe("dark");
 		});
 
-		test("cycles dark -> system", ({ expect }) => {
-			expect(getNextThemeMode("dark")).toBe("system");
-		});
-
-		test("cycles system -> light", ({ expect }) => {
-			expect(getNextThemeMode("system")).toBe("light");
+		test("cycles dark -> light", ({ expect }) => {
+			expect(getNextThemeMode("dark")).toBe("light");
 		});
 
 		test("full cycle returns to the starting mode", ({ expect }) => {
@@ -75,36 +68,19 @@ describe("theme-state", () => {
 		});
 	});
 
-	describe("resolveThemeMode", () => {
-		test('returns "light" for mode "light" regardless of OS', ({ expect }) => {
-			expect(resolveThemeMode("light", false)).toBe("light");
-			expect(resolveThemeMode("light", true)).toBe("light");
-		});
-
-		test('returns "dark" for mode "dark" regardless of OS', ({ expect }) => {
-			expect(resolveThemeMode("dark", false)).toBe("dark");
-			expect(resolveThemeMode("dark", true)).toBe("dark");
-		});
-
-		test('returns OS preference for mode "system"', ({ expect }) => {
-			expect(resolveThemeMode("system", false)).toBe("light");
-			expect(resolveThemeMode("system", true)).toBe("dark");
-		});
-	});
-
 	describe("loadThemeMode", () => {
-		test('returns "system" when nothing is stored', ({ expect }) => {
-			expect(loadThemeMode()).toBe("system");
+		test('returns "light" when nothing is stored', ({ expect }) => {
+			expect(loadThemeMode()).toBe("light");
 		});
 
-		test('returns "system" for unrecognised stored value', ({ expect }) => {
+		test('returns "light" for unrecognised stored value', ({ expect }) => {
 			storageStub.setItem(STORAGE_KEY, "neon");
-			expect(loadThemeMode()).toBe("system");
+			expect(loadThemeMode()).toBe("light");
 		});
 
-		test('returns "system" for empty string', ({ expect }) => {
+		test('returns "light" for empty string', ({ expect }) => {
 			storageStub.setItem(STORAGE_KEY, "");
-			expect(loadThemeMode()).toBe("system");
+			expect(loadThemeMode()).toBe("light");
 		});
 
 		test("returns stored mode when valid", ({ expect }) => {
@@ -114,13 +90,18 @@ describe("theme-state", () => {
 			}
 		});
 
-		test('returns "system" when `localStorage.getItem` throws', ({
+		test('returns "light" when `localStorage.getItem` throws', ({
 			expect,
 		}) => {
 			vi.spyOn(storageStub, "getItem").mockImplementation(() => {
 				throw new Error("SecurityError");
 			});
-			expect(loadThemeMode()).toBe("system");
+			expect(loadThemeMode()).toBe("light");
+		});
+
+		test('returns "light" for legacy "system" stored value', ({ expect }) => {
+			storageStub.setItem(STORAGE_KEY, "system");
+			expect(loadThemeMode()).toBe("light");
 		});
 	});
 

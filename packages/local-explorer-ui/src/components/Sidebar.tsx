@@ -5,7 +5,7 @@ import {
 	Sidebar,
 	useSidebar,
 } from "@cloudflare/kumo";
-import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { CaretDoubleLeftIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import D1Icon from "../assets/icons/d1.svg?react";
@@ -31,10 +31,6 @@ const THEME_MODE_CONFIG = {
 	dark: {
 		icon: MoonIcon,
 		label: "Dark",
-	},
-	system: {
-		icon: MonitorIcon,
-		label: "System",
 	},
 } satisfies Record<
 	ThemeMode,
@@ -296,25 +292,34 @@ export function AppSidebar({
 				)}
 			</Sidebar.Content>
 
-			<Sidebar.Footer className="gap-1">
+			<Sidebar.Footer
+				className={cn(
+					"items-center gap-1",
+					sidebar.open ? "flex-row justify-end" : "flex-col"
+				)}
+			>
 				{(() => {
 					const { icon: Icon, label } = THEME_MODE_CONFIG[themeMode];
 					const nextLabel =
 						THEME_MODE_CONFIG[getNextThemeMode(themeMode)].label;
 
 					return (
-						<Sidebar.MenuButton
+						<button
 							aria-label={`Theme: ${label}. Switch to ${nextLabel}`}
-							className="px-2"
-							icon={<Icon size={18} weight="bold" />}
+							className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-kumo-subtle transition-colors hover:bg-kumo-tint hover:text-kumo-default"
 							onClick={onCycleTheme}
-							tooltip={`Theme: ${label}`}
 							type="button"
-						/>
+						>
+							<Icon size={18} weight="bold" />
+						</button>
 					);
 				})()}
 
-				<Sidebar.Trigger className="cursor-pointer hover:bg-kumo-tint" />
+				<Sidebar.Trigger className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-kumo-subtle transition-colors hover:bg-kumo-tint hover:text-kumo-default">
+					{sidebar.open ? (
+						<CaretDoubleLeftIcon size={16} weight="bold" />
+					) : null}
+				</Sidebar.Trigger>
 			</Sidebar.Footer>
 		</Sidebar>
 	);
