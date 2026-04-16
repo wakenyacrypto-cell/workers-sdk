@@ -90,9 +90,7 @@ describe("theme-state", () => {
 			}
 		});
 
-		test('returns "light" when `localStorage.getItem` throws', ({
-			expect,
-		}) => {
+		test('returns "light" when `localStorage.getItem` throws', ({ expect }) => {
 			vi.spyOn(storageStub, "getItem").mockImplementation(() => {
 				throw new Error("SecurityError");
 			});
