@@ -1,5 +1,11 @@
 # @cloudflare/local-explorer-ui
 
+## 0.13.1
+
+### Patch Changes
+
+- [#13543](https://github.com/cloudflare/workers-sdk/pull/13543) [`39a5f04`](https://github.com/cloudflare/workers-sdk/commit/39a5f04792f5e0ec12ff727fe9cb07e1f4516094) Thanks [@SAY-5](https://github.com/SAY-5)! - Fix `occured` -> `occurred` typo in the `ResourceError` fallback message rendered by the local explorer UI when a worker resource fails to load.
+
 ## 0.13.0
 
 ### Minor Changes
